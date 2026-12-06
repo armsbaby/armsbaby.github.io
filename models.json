@@ -25,6 +25,17 @@
       "pad": 0,
       "start": 0,
       "link": "https://armsbaby.ru"
+    },
+    {
+      "id": "ab109",
+      "name": "Игровой комплекс «Корабль»",
+      "article": "AB 109",
+      "folder": "models/ab109",
+      "frames": 20,
+      "pattern": "0_{n}.jpg",
+      "pad": 0,
+      "start": 0,
+      "link": "https://armsbaby.ru"
     }
   ]
 }
