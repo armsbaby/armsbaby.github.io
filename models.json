@@ -28,9 +28,9 @@
     },
     {
       "id": "ab109",
-      "name": "Игровой комплекс «Корабль»",
+      "name": "Игровой комплекс",
       "article": "AB 109",
-      "folder": "models/ab109",
+      "folder": "models/AB109",
       "frames": 20,
       "pattern": "0_{n}.jpg",
       "pad": 0,
