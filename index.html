@@ -110,7 +110,10 @@
     framesUrls(m).forEach((url, k) => {
       const img = new Image();
       img.decoding = 'async';
-      img.onload = img.onerror = () => {
+      img.onload = img.onerror = (ev) => {
+        if (ev.type === 'load' && cfg.cleanFloor !== false) {
+          try { c.imgs[k] = cleanFloor(img); } catch (_) {}
+        }
         c.loaded++;
         if (c.loaded === m.frames) c.done = true;
         if (models[idx].id === m.id) progress(c);
@@ -132,6 +135,32 @@
     const c = cache[models[idx].id];
     const go = () => { load((idx + 1) % models.length); load((idx - 1 + models.length) % models.length); };
     c.done ? go() : c.waiters.push(go);
+  }
+
+  // ---------- очистка пола ----------
+  // Пол в кадрах KeyShot чуть отличается от фона, и на экране виден его край.
+  // Всё, что почти совпадает с цветом фона (разница меньше FLOOR_HI), плавно
+  // приводим к цвету фона. Модель и заметные тени не трогаются.
+  const FLOOR_LO = 3, FLOOR_HI = 8;
+  function cleanFloor(img) {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, w, h), p = d.data;
+    const o = (2 * w + 2) * 4, br = p[o], bgg = p[o + 1], bb = p[o + 2];
+    const span = FLOOR_HI - FLOOR_LO;
+    for (let i = 0; i < p.length; i += 4) {
+      const dr = p[i] - br, dg = p[i + 1] - bgg, db = p[i + 2] - bb;
+      const m = Math.max(dr < 0 ? -dr : dr, dg < 0 ? -dg : dg, db < 0 ? -db : db);
+      if (m >= FLOOR_HI) continue;
+      let t = m <= FLOOR_LO ? 0 : (m - FLOOR_LO) / span;
+      t = t * t * (3 - 2 * t);
+      p[i] = br + dr * t; p[i + 1] = bgg + dg * t; p[i + 2] = bb + db * t;
+    }
+    x.putImageData(d, 0, 0);
+    c.naturalWidth = w; c.naturalHeight = h; c.complete = true;
+    return c;
   }
 
   // ---------- отрисовка ----------
